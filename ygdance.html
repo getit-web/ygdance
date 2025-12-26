@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>英歌舞角色匹配测试</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "宋体", SimSun, serif;
+        }
+        body {
+            background-color: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .header {
+            text-align: center;
+            margin: 30px 0;
+        }
+        .header h1 {
+            font-size: 2.2rem;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        .header p {
+            font-size: 1.1rem;
+            color: #666;
+        }
+        .card {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+        .btn {
+            display: inline-block;
+            padding: 12px 24px;
+            background-color: #2c3e50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            text-align: center;
+            margin: 10px 0;
+        }
+        .btn:hover {
+            background-color: #34495e;
+        }
+        .btn-container {
+            text-align: center;
+            margin: 20px 0;
+        }
+        /* 题目样式 */
+        .question {
+            margin-bottom: 25px;
+        }
+        .question-number {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #2c3e50;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .option {
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s, border-color 0.3s;
+        }
+        .option:hover {
+            background-color: #f9f9f9;
+            border-color: #2c3e50;
+        }
+        .option.selected {
+            background-color: #e3f2fd;
+            border-color: #2196f3;
+        }
+        /* 进度条 */
+        .progress-container {
+            margin: 20px 0;
+        }
+        .progress-bar {
+            height: 8px;
+            background-color: #eee;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .progress {
+            height: 100%;
+            background-color: #2c3e50;
+            width: 0%;
+            transition: width 0.3s;
+        }
+        .progress-text {
+            text-align: center;
+            margin-top: 5px;
+            font-size: 0.9rem;
+            color: #666;
+        }
+        /* 结果页样式 */
+        .result-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .result-role {
+            font-size: 2rem;
+            color: #2c3e50;
+            margin-bottom: 15px;
+        }
+        .result-image {
+            text-align: center;
+            margin: 30px 0;
+        }
+        .result-image img {
+            max-width: 300px;
+            height: auto;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .result-details {
+            margin: 30px 0;
+        }
+        .result-section {
+            margin-bottom: 20px;
+        }
+        .result-section h3 {
+            font-size: 1.3rem;
+            color: #2c3e50;
+            margin-bottom: 10px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 5px;
+        }
+        .result-section p {
+            font-size: 1.05rem;
+            line-height: 1.8;
+            color: #444;
+        }
+        /* 隐藏元素 */
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 开始页 -->
+        <div id="start-page" class="card">
+            <div class="header">
+                <h1>英歌舞角色匹配测试</h1>
+                <p>通过性格、行为偏好和团队角色三大维度，匹配你的专属英歌舞角色</p>
+            </div>
+            <div style="margin: 40px 0; line-height: 1.8; font-size: 1.05rem;">
+                <p>英歌舞是流传于潮汕等地的传统民俗舞蹈，角色多源自《水浒传》英雄人物。</p>
+                <p>本测试共25题，将根据你的选择匹配最契合的角色，包括头槌、二槌、尾槌及各路中坚力量。</p>
+                <p>请根据自身真实情况作答，无需过度思考，选择最贴合你的选项。</p>
+            </div>
+            <div class="btn-container">
+                <button class="btn" onclick="startTest()">开始测试</button>
+            </div>
+        </div>
+
+        <!-- 测试页 -->
+        <div id="test-page" class="card hidden">
+            <div class="progress-container">
+                <div class="progress-bar">
+                    <div class="progress" id="progress"></div>
+                </div>
+                <div class="progress-text" id="progress-text">1/25</div>
+            </div>
+            <div id="question-container" class="question">
+                <!-- 题目将动态加载 -->
+            </div>
+            <div class="btn-container">
+                <button class="btn" id="prev-btn" onclick="prevQuestion()" disabled>上一题</button>
+                <button class="btn" id="next-btn" onclick="nextQuestion()">下一题</button>
+                <button class="btn hidden" id="submit-btn" onclick="submitTest()">提交测试</button>
+            </div>
+        </div>
+
+        <!-- 结果页 -->
+        <div id="result-page" class="card hidden">
+            <div class="result-header">
+                <h1>你的英歌舞角色匹配结果</h1>
+                <div class="result-role" id="result-role"></div>
+            </div>
+            <div class="result-image" id="result-image">
+                <!-- 角色图片将动态加载 -->
+            </div>
+            <div class="result-details">
+                <div class="result-section">
+                    <h3>角色定位</h3>
+                    <p id="role-position"></p>
+                </div>
+                <div class="result-section">
+                    <h3>性格密码</h3>
+                    <p id="role-personality"></p>
+                </div>
+                <div class="result-section">
+                    <h3>行为印记</h3>
+                    <p id="role-behavior"></p>
+                </div>
+                <div class="result-section">
+                    <h3>团队价值</h3>
+                    <p id="role-value"></p>
+                </div>
+                <div class="result-section">
+                    <h3>适配场景</h3>
+                    <p id="role-scene"></p>
+                </div>
+            </div>
+            <div class="btn-container">
+                <button class="btn" onclick="restartTest()">重新测试</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 题目数据（基于文档2）
+        const questions = [
+            // 性格维度（1-8题）
+            {
+                id: 1,
+                type: 'personality',
+                question: '当面临重要选择时，你内心的第一倾向是？',
+                options: [
+                    { text: '果断出击，凭直觉和气势推动结果', value: 'A' },
+                    { text: '沉稳权衡，按逻辑和大局做出决定', value: 'B' },
+                    { text: '灵活应变，根据现场氛围调整方向', value: 'C' },
+                    { text: '刚柔并济，兼顾原则与变通', value: 'D' },
+                    { text: '精准研判，聚焦细节确保不出错', value: 'E' }
+                ]
+            },
+            {
+                id: 2,
+                type: 'personality',
+                question: '团队合作中，你最希望自己传递给他人的感觉是？',
+                options: [
+                    { text: '霸气可靠，能成为大家依赖的核心', value: 'A' },
+                    { text: '稳重踏实，是团队不可或缺的支柱', value: 'B' },
+                    { text: '风趣幽默，能给团队带来欢乐', value: 'C' },
+                    { text: '英姿飒爽，既有力量又不失灵动', value: 'D' },
+                    { text: '专业严谨，用技艺和精准赢得认可', value: 'E' }
+                ]
+            },
+            {
+                id: 3,
+                type: 'personality',
+                question: '面对他人的不同意见，你更习惯的回应方式是？',
+                options: [
+                    { text: '直接表达立场，用气场说服对方', value: 'A' },
+                    { text: '耐心倾听，寻找共识后理性沟通', value: 'B' },
+                    { text: '用玩笑化解分歧，不纠结对错', value: 'C' },
+                    { text: '柔中带刚，委婉坚持自身合理诉求', value: 'D' },
+                    { text: '拿出具体依据，精准反驳不合理之处', value: 'E' }
+                ]
+            },
+            {
+                id: 4,
+                type: 'personality',
+                question: '你认为自己的情绪能量更偏向？',
+                options: [
+                    { text: '外放爆发，越热闹越亢奋', value: 'A' },
+                    { text: '内敛稳定，始终保持从容状态', value: 'B' },
+                    { text: '灵活流动，能快速切换情绪氛围', value: 'C' },
+                    { text: '收放自如，刚健中藏温柔', value: 'D' },
+                    { text: '专注克制，不被情绪干扰判断', value: 'E' }
+                ]
+            },
+            {
+                id: 5,
+                type: 'personality',
+                question: '生活中，你最认同的行事准则是？',
+                options: [
+                    { text: '勇者无畏，想做就全力以赴', value: 'A' },
+                    { text: '稳扎稳打，一步一个脚印推进', value: 'B' },
+                    { text: '乐在其中，让过程充满趣味', value: 'C' },
+                    { text: '刚柔兼备，做事有力度也有温度', value: 'D' },
+                    { text: '精益求精，细节决定成败', value: 'E' }
+                ]
+            },
+            {
+                id: 6,
+                type: 'personality',
+                question: '面对未知的挑战，你的第一反应是？',
+                options: [
+                    { text: '兴奋期待，立刻投身其中探索', value: 'A' },
+                    { text: '谨慎准备，摸清规律再行动', value: 'B' },
+                    { text: '坦然应对，用幽默化解紧张', value: 'C' },
+                    { text: '从容接纳，在挑战中平衡刚柔', value: 'D' },
+                    { text: '冷静分析，制定精准应对方案', value: 'E' }
+                ]
+            },
+            {
+                id: 7,
+                type: 'personality',
+                question: '你觉得 "魅力" 最核心的体现是？',
+                options: [
+                    { text: '一往无前的勇气和威慑力', value: 'A' },
+                    { text: '始终如一的沉稳和靠谱', value: 'B' },
+                    { text: '感染他人的快乐和灵动', value: 'C' },
+                    { text: '刚柔并济的独特气质', value: 'D' },
+                    { text: '无可挑剔的专业和精准', value: 'E' }
+                ]
+            },
+            {
+                id: 8,
+                type: 'personality',
+                question: '与人相处时，你更擅长的互动模式是？',
+                options: [
+                    { text: '主导话题，带动大家跟随自己的节奏', value: 'A' },
+                    { text: '默默倾听，关键时刻给出靠谱建议', value: 'B' },
+                    { text: '主动活跃气氛，让相处更轻松', value: 'C' },
+                    { text: '温柔共情，同时坚守自身立场', value: 'D' },
+                    { text: '精准回应，用专业见解获得认可', value: 'E' }
+                ]
+            },
+            // 行为偏好维度（9-13题）
+            {
+                id: 9,
+                type: 'behavior',
+                question: '练习英歌舞动作时，你会不自觉地侧重？',
+                options: [
+                    { text: '动作的力度和气势，追求大开大合的冲击感', value: 'A' },
+                    { text: '动作的规范和精准，确保与团队节奏契合', value: 'B' },
+                    { text: '动作的趣味和互动性，想加入搞怪设计', value: 'C' },
+                    { text: '动作的刚柔平衡，既有力量又有曲线美', value: 'D' },
+                    { text: '动作的细节和章法，每一招都力求完美', value: 'E' }
+                ]
+            },
+            {
+                id: 10,
+                type: 'behavior',
+                question: '选择英歌舞相关的配饰或道具，你会优先考虑？',
+                options: [
+                    { text: '厚重有分量，能彰显霸气的道具（如重型双槌）', value: 'A' },
+                    { text: '实用顺手，能稳定发挥的道具（如标准双槌）', value: 'B' },
+                    { text: '小巧有趣，方便互动的道具（如布蛇、小鼓）', value: 'C' },
+                    { text: '轻便灵动，兼顾美感的道具（如装饰性双槌）', value: 'D' },
+                    { text: '精准适配节奏，能提升专业度的道具（如定制节拍器）', value: 'E' }
+                ]
+            },
+            {
+                id: 11,
+                type: 'behavior',
+                question: '表演时，你更倾向于呈现的风格是？',
+                options: [
+                    { text: '狂野奔放，充满原始张力和爆发力', value: 'A' },
+                    { text: '沉稳有力，不拖泥带水且极具章法', value: 'B' },
+                    { text: '俏皮灵动，多与观众互动的喜剧风格', value: 'C' },
+                    { text: '英姿飒爽，刚健中带柔韧的独特风格', value: 'D' },
+                    { text: '优雅规范，招式精准且富有美感的专业风格', value: 'E' }
+                ]
+            },
+            {
+                id: 12,
+                type: 'behavior',
+                question: '业余时间研究英歌舞，你会更关注哪方面内容？',
+                options: [
+                    { text: '核心招式的爆发力训练，如何增强气场', value: 'A' },
+                    { text: '团队配合的默契技巧，如何提升协作效率', value: 'B' },
+                    { text: '趣味互动的创意设计，如何带动现场气氛', value: 'C' },
+                    { text: '刚柔结合的动作编排，如何凸显独特魅力', value: 'D' },
+                    { text: '节奏把控的精准方法，如何做到零失误', value: 'E' }
+                ]
+            },
+            {
+                id: 13,
+                type: 'behavior',
+                question: '当需要在表演中展现个人特色时，你会选择？',
+                options: [
+                    { text: '用刚猛凌厉的动作引爆全场', value: 'A' },
+                    { text: '用稳定流畅的表现彰显可靠', value: 'B' },
+                    { text: '用滑稽俏皮的互动吸引关注', value: 'C' },
+                    { text: '用刚柔并济的姿态展现独特美感', value: 'D' },
+                    { text: '用精准精湛的技艺赢得喝彩', value: 'E' }
+                ]
+            },
+            // 团队角色维度（14-25题）
+            {
+                id: 14,
+                type: 'team',
+                question: '表演前10分钟，头槌突然临时变更核心阵法，大部分队友都很慌乱，你会？',
+                options: [
+                    { text: '立刻大声安抚队友，带头演示新阵法的核心动作，带动大家快速适应', value: 'A' },
+                    { text: '快速记忆新阵法的细节，主动帮身边队友梳理动作逻辑，精准配合', value: 'B' },
+                    { text: '用玩笑话缓解紧张氛围，同时用夸张的模仿动作帮大家快速记住关键步骤', value: 'C' },
+                    { text: '灵活调整自身动作，在新阵法中融入刚柔结合的风格，兼顾适配性与特色', value: 'D' },
+                    { text: '快速拆解新阵法的节奏节点，用简洁的口诀指导队友精准把控', value: 'E' }
+                ]
+            },
+            {
+                id: 15,
+                type: 'team',
+                question: '表演中，你发现前排队友的动作与锣鼓节奏脱节，可能影响整体效果，你会？',
+                options: [
+                    { text: '加大自身动作力度和幅度，用气场带动前排队友回归节奏', value: 'A' },
+                    { text: '保持自身稳定表现，同时用余光示意队友，默默补位衔接', value: 'B' },
+                    { text: '用俏皮的手势和表情提醒队友，顺便与观众互动化解小尴尬', value: 'C' },
+                    { text: '柔化自身动作幅度，用柔韧的节奏暗示队友调整，避免突兀', value: 'D' },
+                    { text: '精准捕捉节奏偏差点，用口型无声提醒队友，确保快速纠正', value: 'E' }
+                ]
+            },
+            {
+                id: 16,
+                type: 'team',
+                question: '团队计划新增 "高空翻跳" 的高难度表演环节，需要选拔核心参与者，你会？',
+                options: [
+                    { text: '第一个主动报名，挑战最具冲击力的核心翻跳动作', value: 'A' },
+                    { text: '报名担任辅助角色，负责保护和衔接，确保环节安全流畅', value: 'B' },
+                    { text: '提议在翻跳环节加入趣味互动设计，比如翻跳后向观众挥手', value: 'C' },
+                    { text: '报名尝试刚柔结合的翻跳动作，在力量中融入柔韧美感', value: 'D' },
+                    { text: '先研究翻跳动作的技术要点，确保熟练掌握后再报名，力求零失误', value: 'E' }
+                ]
+            },
+            {
+                id: 17,
+                type: 'team',
+                question: '跨村联合表演时，对方队伍的节奏明显比己方快，导致队形衔接混乱，你会？',
+                options: [
+                    { text: '主动走到两队中间，大声喊出口令，主导确定统一节奏', value: 'A' },
+                    { text: '快速调整自身节奏，精准适配对方核心，带动身边队友跟上', value: 'B' },
+                    { text: '用滑稽的夸张动作化解衔接尴尬，同时用手势引导节奏统一', value: 'C' },
+                    { text: '刚柔转换，在快慢节奏间找到平衡点，带动双方磨合', value: 'D' },
+                    { text: '快速分析对方节奏特点，用精准的动作示意队友调整适配', value: 'E' }
+                ]
+            },
+            {
+                id: 18,
+                type: 'team',
+                question: '表演中，你的双槌突然断裂，道具无法继续使用，你会？',
+                options: [
+                    { text: '果断扔掉断裂道具，用无道具的刚猛动作继续主导表演，气场不减', value: 'A' },
+                    { text: '快速捡起备用道具，无缝衔接回到队伍中，保持节奏稳定', value: 'B' },
+                    { text: '顺势用断裂的道具搞怪互动，比如假装 "挥舞断槌打鸟"，化解意外', value: 'C' },
+                    { text: '调整动作风格，用柔韧的肢体语言替代槌法，凸显独特美感', value: 'D' },
+                    { text: '快速检查现场情况，确保不影响后续表演后，精准调整动作幅度', value: 'E' }
+                ]
+            },
+            {
+                id: 19,
+                type: 'team',
+                question: '训练时，新队员多次记错动作要领，拖慢团队整体进度，你会？',
+                options: [
+                    { text: '直接示范最标准的核心动作，用气势带动他快速领悟', value: 'A' },
+                    { text: '一对一耐心指导，拆解动作细节，帮他稳步打磨基础', value: 'B' },
+                    { text: '用趣味口诀和玩笑话帮他记忆动作，让训练更轻松', value: 'C' },
+                    { text: '调整自身动作节奏，用柔韧的动作带动他适应团队节奏', value: 'D' },
+                    { text: '制定精准的分步骤训练计划，逐拍指导他精准把控', value: 'E' }
+                ]
+            },
+            {
+                id: 20,
+                type: 'team',
+                question: '表演结束后，评委点评指出 "团队缺乏整体感，个人风格过于突出"，你会？',
+                options: [
+                    { text: '主动承担责任，牵头重新规划表演方案，强化核心主导作用', value: 'A' },
+                    { text: '反思自身配合问题，加强与队友的默契训练，弱化个人风格', value: 'B' },
+                    { text: '提议加入趣味统一动作，让整体表演更有凝聚力', value: 'C' },
+                    { text: '调整自身动作幅度，在保持特色的同时适配整体风格', value: 'D' },
+                    { text: '梳理表演节奏的统一节点，制定精准的配合手册', value: 'E' }
+                ]
+            },
+            {
+                id: 21,
+                type: 'team',
+                question: '表演场地突然下起小雨，地面湿滑，需要临时调整表演内容，你会？',
+                options: [
+                    { text: '坚持核心表演环节，简化动作但保持刚猛气势，不降低观赏性', value: 'A' },
+                    { text: '调整为更稳健的动作，确保自身和队友的安全，维持节奏稳定', value: 'B' },
+                    { text: '提议新增雨中趣味互动，比如向观众 "甩水致意"，让表演更有特色', value: 'C' },
+                    { text: '调整为以柔韧动作为主，适配湿滑场地，同时保持美感', value: 'D' },
+                    { text: '精准简化高难度动作，确保节奏不紊乱，细节不打折', value: 'E' }
+                ]
+            },
+            {
+                id: 22,
+                type: 'team',
+                question: '团队讨论下一场表演的主题方向，大家意见分歧严重，争论不休，你会？',
+                options: [
+                    { text: '提出强势且清晰的观点，用气场说服大家认同自己的方案', value: 'A' },
+                    { text: '倾听各方意见，整合合理部分，支持最靠谱的方向', value: 'B' },
+                    { text: '用幽默的方式调和气氛，引导大家各退一步达成共识', value: 'C' },
+                    { text: '提出刚柔结合的主题方案，兼顾各方审美需求', value: 'D' },
+                    { text: '分析不同方案的可行性细节，给出精准的专业建议', value: 'E' }
+                ]
+            },
+            {
+                id: 23,
+                type: 'team',
+                question: '表演时，台下观众反应平淡，掌声稀疏，你会怎么做？',
+                options: [
+                    { text: '加大动作力度和气势，主动走到观众席附近表演，调动情绪', value: 'A' },
+                    { text: '保持稳定表现，用更精准的配合展现团队实力，打动观众', value: 'B' },
+                    { text: '临时加入趣味互动环节，比如向观众做鬼脸、递道具，拉近距离', value: 'C' },
+                    { text: '调整动作风格，增加柔韧美感的展现，吸引观众注意力', value: 'D' },
+                    { text: '强化动作的精准度和章法，用专业魅力赢得认可', value: 'E' }
+                ]
+            },
+            {
+                id: 24,
+                type: 'team',
+                question: '团队要参加大型非遗展演，需要选拔一名 "应急协调员"，负责处理突发状况，你会？',
+                options: [
+                    { text: '主动报名，自信能凭借气场和果断处理任何突发情况', value: 'A' },
+                    { text: '报名参选，认为自己沉稳靠谱，能稳定应对各类问题', value: 'B' },
+                    { text: '报名尝试，觉得自己灵活幽默，能快速化解尴尬状况', value: 'C' },
+                    { text: '报名参选，相信自己刚柔并济，能灵活适配不同场景', value: 'D' },
+                    { text: '报名参选，凭借精准的预判和应对，确保突发状况零影响', value: 'E' }
+                ]
+            },
+            {
+                id: 25,
+                type: 'team',
+                question: '表演前，发现部分队友的服装不符合统一要求，可能影响整体观感，你会？',
+                options: [
+                    { text: '立刻召集大家，快速协调可用资源，带头解决服装问题', value: 'A' },
+                    { text: '主动拿出自己的备用配饰，帮队友临时搭配，确保整体协调', value: 'B' },
+                    { text: '用玩笑话化解队友的焦虑，同时帮忙寻找替代方案', value: 'C' },
+                    { text: '灵活调整自身服装细节，带动队友做简单改造，兼顾统一与特色', value: 'D' },
+                    { text: '精准梳理服装统一的核心要点，指导队友快速整改', value: 'E' }
+                ]
+            }
+        ];
+
+        // 角色数据（基于文档1、3、4）
+        const roles = {
+            // A选项核心角色
+            '头槌·霹雳火秦明': {
+                option: 'A',
+                image: 'https://mymusci1.oss-cn-beijing.aliyuncs.com/ygdance/qm.png', // 占位图，实际使用时替换为真实图片
+                position: '英歌舞队伍的 "雷霆核心"，绝对精神领袖与全场节奏掌控者，是团队气势的发源地。',
+                personality: '🔥 刚烈勇猛，势如雷霆：决策时果断出击，凭直觉和气势推动结果，不拖泥带水；情绪能量外放爆发，越热闹越亢奋，自带强大感染力。',
+                behavior: '• 动作偏好：执着于槌法的重量与力度，追求大开大合的冲击感，步伐扎实如山，双臂挥舞如风；• 道具选择：偏爱厚重有分量的重型双槌，彰显霸气与威慑力；• 表演风格：狂野奔放，充满原始张力，掌控关键鼓点，引领全场高潮。',
+                value: '作为团队的 "精神旗帜"，在突发状况下能快速稳定军心，带头突破困境，以自身气场带动全队进入亢奋状态，是阵法变换与节奏把控的核心主导者。',
+                scene: '• 面临重要选择时，习惯 "勇者无畏，全力以赴"；• 团队陷入混乱时，主动大声安抚、带头示范，主导解决问题；• 面对高难度挑战，第一时间主动报名，挑战最具冲击力的核心环节。'
+            },
+            '头槌·黑旋风李逵': {
+                option: 'A',
+                image: 'https://mymusci1.oss-cn-beijing.aliyuncs.com/ygdance/lk.png',
+                position: '英歌舞队伍的 "狂野先锋"，绝对核心与情绪煽动者，以原始爆发力点燃全场氛围。',
+                personality: '🦁 鲁莽耿直，悍不畏死：忠诚狂热，行事一往无前，不纠结细节，凭本能与热血驱动行动；情绪直白强烈，喜怒哀乐皆形于色，具有极强的煽动性。',
+                behavior: '• 动作偏好：动作幅度极大，充满野性与原始张力，双槌挥舞似要劈开一切，表情怒目圆睁；• 道具选择：倾向厚重、有冲击力的道具，无需复杂装饰，重点凸显力量感；• 表演风格：豪放不羁，节奏感强烈而直接，如同战鼓心跳，能瞬间调动观众情绪。',
+                value: '以纯粹的爆发力与热血感染力激活团队活力，在需要 "破局" 的场景中能打破常规束缚，用狂野表现吸引全场焦点，成为团队最具辨识度的精神符号。',
+                scene: '• 面对未知挑战，第一反应是 "兴奋期待，立刻投身探索"；• 表演中发现节奏脱节，会加大自身动作力度，用气场强行带动队友回归；• 需要展现个人特色时，选择用刚猛凌厉的动作引爆全场。'
+            },
+            '行者武松': {
+                option: 'A',
+                image: 'https://mymusci1.oss-cn-beijing.aliyuncs.com/ygdance/ws.png',
+                position: '英歌舞队伍的 "果敢先锋"，中坚力量中的突击者，以干脆利落的爆发力彰显英雄气概。',
+                personality: '⚔️ 刚毅果敢，胆大心细：有 "景阳冈打虎" 之勇，决策果断，敢于直面挑战；情绪爆发力强，但不鲁莽，关键时刻能保持冷静，兼具力量与智慧。',
+                behavior: '• 动作偏好：动作干净利落，充满劲道，招式分明，兼具力量与速度感，眼神锐利如电；• 道具选择：偏爱趁手、能快速发力的道具，重点凸显动作的利落感与爆发力；• 表演风格：果断凌厉，节奏干脆、爆发力强，常在瞬间发力，展现雷霆万钧的打击感。',
+                value: '在表演的关键节点能实现 "破局"，以精准的爆发力带动表演进入高潮，同时胆大心细的特质能在风险环节中兼顾效果与安全，是团队中兼具冲击力与可靠性的核心战力。',
+                scene: '• 面对他人不同意见，会直接表达立场，用气场说服对方；• 表演中遇到突发状况，果断采取行动，不拖泥带水；• 研究英歌舞时，重点关注核心招式的爆发力训练，如何增强气场。'
+            },
+            // B选项核心角色
+            '二槌·大刀关胜': {
+                option: 'B',
+                image: 'https://mymusci1.oss-cn-beijing.aliyuncs.com/ygdance/gs.png',
+                position: '英歌舞队伍的 "中流砥柱"，头槌的核心副手与战术执行者，是团队秩序的维护者与指令传递者。',
+                personality: '🛡️ 威严沉稳，顾全大局：作为名将之后，行事沉稳权衡，按逻辑和大局做决定；情绪内敛稳定，始终保持从容状态，是团队的 "定心丸"。',
+                behavior: '• 动作偏好：动作精准、有力，不拖泥带水，紧密呼应头槌节奏，注重与团队的契合度；• 道具选择：优先实用顺手、能稳定发挥的标准道具，不追求花哨，重点保障动作规范；• 表演风格：沉稳有力，极具章法，每一个动作都服务于团队整体效果，起到承上启下的桥梁作用。',
+                value: '是头槌与队伍中部的 "沟通枢纽"，能精准传递头槌指令，在团队协作中默默补位衔接，确保整体表演的流畅性与稳定性，是团队不可或缺的可靠臂助。',
+                scene: '• 团队合作中，希望传递 "稳重踏实，不可或缺" 的感觉；• 面对他人不同意见，耐心倾听、寻找共识，理性沟通；• 训练新队员时，一对一耐心指导，拆解动作细节，帮其稳步打磨基础。'
+            },
+            '及时雨宋江': {
+                option: 'B',
+                image: 'https://mymusci1.oss-cn-beijing.aliyuncs.com/ygdance/sj.png',
+                position: '英歌舞队伍的 "运筹统帅"，团队的大脑与灵魂，不以武艺见长，以谋略与义气凝聚全队。',
+                personality: '👑 深谋远虑，领袖群伦：作为梁山首领，行事沉稳权衡，以大局为重；情绪内敛稳定，始终保持从容威严，善于凝聚人心。',
+                behavior: '• 动作偏好：通常不持双槌，手持令旗、蒲扇或蟒蛇旗，动作庄重威严，以指挥手势和步伐站位为主，调度全场；• 道具选择：优先能体现指挥身份的道具，无需攻击性，重点凸显统帅气质；• 表演风格：威严沉稳，不直接参与激烈槌舞，但其站位、旗语和眼神是团队节奏与阵型变换的最高指令。',
+                value: '是团队的 "精神枢纽" 与 "策略核心"，负责整体表演的统筹规划，在突发状况下能稳定军心、制定方案，以义气与权谋凝聚团队，确保表演按既定策略推进。',
+                scene: '• 团队合作中，希望成为 "不可或缺的支柱"，关键时刻给出靠谱建议；• 团队面临危机时，主动整合各方意见，支持最靠谱的解决方案；• 大型展演需要应急协调员时，凭借精准的预判和应对，确保突发状况零影响。'
+            },
+            '呼延灼': {
+                option: 'B',
+                image: 'https://mymusci1.oss-cn-beijing.aliyuncs.com/ygdance/hyz.png',
+                position: '英歌舞队伍的 "沉稳猛将"，中坚力量中的防守核心，以扎实刚猛的表现保障团队稳定。',
+                personality: '🐎 沉稳刚猛，坚守职责：作为名将，行事稳扎稳打，一步一个脚印推进；情绪内敛坚定，不轻易受外界干扰，具有极强的责任感。',
+                behavior: '• 动作偏好：动作扎实有力，槌风沉稳，步伐厚重，如同移动的堡垒，注重动作的稳定性与威慑力；• 道具选择：偏爱实用顺手、能稳定发挥的道具，重点保障动作的力度与准确性；• 表演风格：沉稳刚猛，节奏沉重而坚定，每一个动作都势大力沉，体现 "一夫当关" 的魄力。',
+                value: '是团队的 "防守中坚"，在需要稳定输出的环节中能持续发挥作用，保障团队表演的下限，同时在团队面临外部压力时能坚守阵地，成为队友最可靠的后盾。',
+                scene: '• 生活中认同 "稳扎稳打，一步一个脚印" 的行事准则；• 跨村联合表演节奏混乱时，快速调整自身节奏，精准适配对方核心，带动队友跟上；• 训练时新队员拖慢进度，会耐心拆解动作细节，帮其稳步打磨基础。'
+            },
+            // C选项核心角色
+            '尾槌·鼓上蚤时迁': {
+                option: 'C',
+                image: 'https://mymusci1.oss-cn-beijing.aliyuncs.com/ygdance/sq.png',
+                position: '英歌舞队伍的 "灵动喜剧担当"，队尾掌控者与氛围调味师，以趣味互动为表演增添生气。',
+                personality: '🦝 机敏灵巧，诙谐幽默：善于随机应变，能根据现场氛围快速调整方向；情绪灵活流动，能快速切换情绪氛围，用玩笑化解尴尬，不纠结对错。',
+                behavior: '• 动作偏好：动作轻盈、滑稽，多矮子步、翻滚、蹿跳，注重与观众的互动性，喜欢加入搞怪设计；• 道具选择：优先小巧有趣、方便互动的道具，如布蛇、小鼓等，重点服务于趣味表现；• 表演风格：俏皮灵动，节奏灵活多变，常在主节奏外加入俏皮 "花点"，擅长用情节化动作吸引关注。',
+                value: '负责收拢队尾，化解表演中的小失误与尴尬，以趣味互动调动现场气氛，让严肃的英歌舞表演更具亲和力与观赏性，是团队 "软实力" 的核心体现者。',
+                scene: '• 生活中认同 "乐在其中，让过程充满趣味" 的行事准则；• 表演场地突发状况时，提议新增趣味互动环节，将意外转化为特色；• 团队意见分歧时，用幽默方式调和气氛，引导大家各退一步达成共识。'
+            },
+            '燕青': {
+                option: 'C',
+                image: 'https://mymusci1.oss-cn-beijing.aliyuncs.com/ygdance/yq.png',
+                position: '英歌舞队伍的 "风流巧匠"，中坚力量中的互动担当，以灵巧多变的风格连接团队与观众。',
+                personality: '🎩 风流灵巧，善于周旋：作为卢俊义的亲信，行事机敏灵活，善于随机应变；情绪灵活流动，能快速切换氛围，兼具风趣与优雅。',
+                behavior: '• 动作偏好：动作灵巧多变，步伐轻盈，擅长翻滚、蹿跳等灵动动作，注重与观众的互动衔接；• 道具选择：优先小巧灵活、方便互动的道具，如小鼓、彩带等，重点服务于趣味表现；• 表演风格：风流俏皮，节奏灵活多变，常在主节奏中加入俏皮花点，能自然融入观众互动。',
+                value: '是团队与观众的 "桥梁"，以灵巧的互动设计提升表演的亲和力，在需要化解尴尬或调动现场气氛的场景中能快速反应，成为团队的 "氛围调节器"。',
+                scene: '• 与人相处时，擅长主动活跃气氛，让相处更轻松；• 表演中道具出现意外，会顺势搞怪互动，化解突发状况；• 团队计划新增环节时，提议加入趣味互动设计，增强观众参与感。'
+            },
+            // D选项核心角色
+            '一丈青扈三娘': {
+                option: 'D',
+                image: 'https://mymusci1.oss-cn-beijing.aliyuncs.com/ygdance/hsl.png',
+                position: '英歌舞队伍的 "刚柔典范"，中坚力量中的独特存在，以刚健与柔韧兼具的风格彰显巾帼魅力。',
+                personality: '🌸 英姿飒爽，刚柔并济：作为女将，既有巾帼不让须眉的英勇，又有独特的柔韧与灵巧；情绪收放自如，刚健中藏温柔，能温柔共情且坚守自身立场。',
+                behavior: '• 动作偏好：动作在刚健中带有柔韧与曲线美，身法灵活，槌法兼具力度与美感，注重刚柔平衡；• 道具选择：偏爱轻便灵动、兼顾美感的道具，如装饰性双槌，既不影响力量发挥，又能凸显独特气质；• 表演风格：英姿飒爽，节奏明快且富有变化，在整体雄壮的节奏中增添一抹灵动亮色。',
+                value: '以独特的 "刚柔并济" 风格为表演增添层次感，打破纯刚猛的单一氛围，在需要平衡各方需求的场景中能灵活适配，成为团队中最具辨识度的 "柔性力量"。',
+                scene: '• 面对重要选择时，习惯 "兼顾原则与变通"，刚柔并济；• 表演中需要展现个人特色时，用刚柔并济的姿态展现独特美感；• 团队讨论主题方向有分歧时，提出兼顾各方审美的刚柔结合方案。'
+            },
+            '卢俊义': {
+                option: 'D',
+                image: 'https://mymusci1.oss-cn-beijing.aliyuncs.com/ygdance/ljy.png',
+                position: '英歌舞队伍的 "威严主将"，中坚力量中的气场担当，以高贵气度与稳健表现彰显大将之风。',
+                personality: '👑 威严气度，刚柔有度：作为水浒中的顶级高手，行事沉稳有章法，不怒自威；情绪内敛稳定，始终保持从容姿态，兼具威严与包容。',
+                behavior: '• 动作偏好：动作威严舒展，兼具力量与章法，不追求过度夸张，但每一个动作都自带气场，如同领军主将；• 道具选择：倾向质感上乘、彰显身份的道具，无需花哨装饰，重点凸显沉稳气度；• 表演风格：庄重稳健，节奏坚定而富有韵律，既体现力量感，又不失大将的优雅与克制。',
+                value: '以自身的威严气度提升团队的整体格调，在正式场合或大型展演中能展现团队的 "正统感" 与 "专业性"，同时能在团队中起到隐性的协调作用，以气场凝聚人心。',
+                scene: '• 与人相处时，擅长 "默默倾听，关键时刻给出靠谱建议"，自带领袖气质；• 选择配饰时，优先考虑能彰显威严气度的款式，兼顾实用与质感；• 团队需要选拔应急协调员时，凭借沉稳靠谱的特质报名参选，稳定应对各类问题。'
+            },
+            '孙二娘': {
+                option: 'D',
+                image: 'https://mymusci1.oss-cn-beijing.aliyuncs.com/ygdance/sel.png',
+                position: '英歌舞队伍的 "泼辣花火"，中坚力量中的个性担当，以豪爽泼辣的风格增添表演张力。',
+                personality: '🌶️ 泼辣豪爽，刚柔兼具：作为十字坡老板娘，行事大胆直接，不拘小节；情绪外放鲜明，既有泼辣的爆发力，又有女性的柔韧与灵巧。',
+                behavior: '• 动作偏好：动作泼辣带劲，兼具力量与灵巧，不拘泥于传统规范，偶尔带有市井气息的俏皮设计；• 道具选择：倾向实用且有个性的道具，无需过于厚重，重点能配合泼辣的动作风格；• 表演风格：豪爽灵动，节奏明快多变，既有刚猛的发力点，又有灵活的互动设计，极具个人特色。',
+                value: '以鲜明的个性为表演增添 "烟火气" 与张力，打破传统英歌舞的严肃感，在需要活跃氛围的环节中能快速调动情绪，成为团队中最具 "江湖气" 的角色。',
+                scene: '• 面对他人不同意见，会柔中带刚，委婉坚持自身合理诉求；• 表演中观众反应平淡时，会临时加入互动环节，拉近距离；• 选择表演风格时，倾向刚健中带柔韧的独特风格，凸显个性。'
+            },
+            // E选项核心角色
+            '豹子头林冲': {
+                option: 'E',
+                image: 'https://mymusci1.oss-cn-beijing.aliyuncs.com/ygdance/lc.png',
+                position: '英歌舞队伍的 "技艺标杆"，中坚力量中的规范者，以精湛章法与优美动作彰显英武气质。',
+                personality: '🎯 隐忍沉稳，武艺超群：曾是八十万禁军教头，行事精益求精，注重细节与章法；情绪专注克制，不被外界干扰，能在克制中蕴含爆发。',
+                behavior: '• 动作偏好：动作规范、舒展、优美，一招一式极具功架和韵律感，即使在激烈表演中也不失风度；• 道具选择：倾向精准适配节奏、能提升专业度的道具，如定制节拍器，保障动作的规范性；• 表演风格：优雅规范，节奏清晰、富有弹性，张弛有度，体现深厚的功底与艺术美感。',
+                value: '是团队的 "技术范本"，以规范的动作与精准的节奏为队友提供参考，提升整体表演的专业度与美感，在需要展现 "章法之美" 的环节中成为核心亮点。',
+                scene: '• 生活中认同 "精益求精，细节决定成败" 的行事准则；• 练习动作时，侧重细节和章法，每一招都力求完美；• 面对评委点评团队缺乏整体感时，会梳理表演节奏的统一节点，制定精准的配合手册。'
+            },
+            '小李广花荣': {
+                option: 'E',
+                image: 'https://mymusci1.oss-cn-beijing.aliyuncs.com/ygdance/xlghr.png',
+                position: '英歌舞队伍的 "精准射手"，中坚力量中的技术担当，以精准动作与儒将风范彰显独特魅力。',
+                personality: '🏹 英俊潇洒，精准冷静：箭术无双，行事精准研判，聚焦细节确保不出错；情绪专注克制，始终保持理性，是技术与自信的完美结合。',
+                behavior: '• 动作偏好：动作敏捷、精准、舒展，姿态挺拔，眼神专注，如同瞄准靶心，点到为止不滥用蛮力；• 道具选择：优先精准适配节奏、能凸显技术感的道具，注重道具与动作的精准匹配；• 表演风格：轻盈精准，节奏轻快、准确，每一个动作都精准把控力度与角度，凸显 "百步穿杨" 的特质。',
+                value: '以精准的技术表现提升团队表演的 "精致度"，在需要精准配合的环节中能零失误完成任务，同时以儒雅的气质平衡团队的刚猛氛围，成为表演中的 "颜值与技术双担当"。',
+                scene: '• 团队合作中，希望传递 "专业严谨，用技艺赢得认可" 的感觉；• 业余时间研究英歌舞，重点关注节奏把控的精准方法，力求零失误；• 发现队友动作与节奏脱节时，精准捕捉偏差点，用无声方式快速提醒纠正。'
+            },
+            '吴用': {
+                option: 'E',
+                image: 'https://mymusci1.oss-cn-beijing.aliyuncs.com/ygdance/wy.png',
+                position: '英歌舞队伍的 "智谋核心"，中坚力量中的策略担当，以沉稳智谋保障表演的有序推进。',
+                personality: '🧠 沉稳智谋，精准谋划：作为梁山军师，行事深谋远虑，注重逻辑与细节；情绪专注克制，不被情绪干扰判断，是团队的 "大脑"。',
+                behavior: '• 动作偏好：动作幅度不大但精准规范，多为指挥性或辅助性动作，注重与团队的节奏契合；• 道具选择：倾向能辅助谋划的道具，如羽扇、令旗或定制节拍器，重点服务于节奏与策略把控；• 表演风格：沉稳精准，节奏清晰有序，每一个动作都服务于整体策略，不追求个人张扬。',
+                value: '以精准的预判与策略规划保障表演的流畅性，在团队讨论中能提供专业建议，拆解复杂问题，成为团队节奏与阵法变换的 "隐形指挥者"。',
+                scene: '• 面对重要选择时，习惯精准研判，聚焦细节确保不出错；• 团队讨论主题方向有分歧时，会分析不同方案的可行性细节，给出精准建议；• 表演前临时变更阵法，会快速拆解节奏节点，用口诀指导队友精准把控。'
+            },
+            '花和尚鲁智深': {
+                option: 'E',
+                image: 'https://mymusci1.oss-cn-beijing.aliyuncs.com/ygdance/lzs.png',
+                position: '英歌舞队伍的 "力量担当"，中坚力量中的核心，以浑厚气势彰显勇武本色。',
+                personality: '💪 豪迈仗义，力大无穷：性格豁达，行事光明磊落，刚正不阿，注重义气与本心；情绪收放有度，看似粗犷实则沉稳，关键时刻能挺身而出。',
+                behavior: '• 动作偏好：动作浑厚、雄壮，槌风沉稳有力，步伐扎实如同移动的宝塔，每一下都势大力沉；• 道具选择：倾向重量适中、质感扎实的道具，能支撑起浑厚的槌法，凸显力量感；• 表演风格：沉稳雄壮，节奏沉重而坚定，体现 "禅杖打开生死路" 的魄力，不追求花哨但极具冲击力。',
+                value: '是团队的 "武力支柱"，以自身扎实的表现为团队奠定稳定基础，在需要 "镇场" 的环节中能展现强大气场，同时凭借仗义性格凝聚队友，成为团队内部的 "粘合剂"。',
+                scene: '• 与人相处时，更擅长 "默默倾听，关键时刻给出靠谱建议"；• 练习动作时，侧重细节和章法，每一招都力求扎实完美；• 跨村联合表演节奏混乱时，能快速调整自身节奏，带动身边队友精准适配。'
+            }
+        };
+
+        // 全局变量
+        let currentQuestionIndex = 0;
+        const answers = {};
+        const score = { A: 0, B: 0, C: 0, D: 0, E: 0 };
+
+        // 开始测试
+        function startTest() {
+            document.getElementById('start-page').classList.add('hidden');
+            document.getElementById('test-page').classList.remove('hidden');
+            loadQuestion(currentQuestionIndex);
+            updateProgress();
+        }
+
+        // 加载题目
+        function loadQuestion(index) {
+            const question = questions[index];
+            const container = document.getElementById('question-container');
+            
+            let optionsHtml = '';
+            question.options.forEach((option, optIndex) => {
+                const selected = answers[question.id] === option.value ? 'selected' : '';
+                optionsHtml += `
+                    <div class="option ${selected}" onclick="selectOption(${question.id}, '${option.value}')">
+                        ${String.fromCharCode(65 + optIndex)}. ${option.text}
+                    </div>
+                `;
+            });
+            
+            container.innerHTML = `
+                <div class="question-number">${question.id}. ${question.question}</div>
+                <div class="options">${optionsHtml}</div>
+            `;
+            
+            // 更新按钮状态
+            document.getElementById('prev-btn').disabled = index === 0;
+            document.getElementById('next-btn').classList.toggle('hidden', index === questions.length - 1);
+            document.getElementById('submit-btn').classList.toggle('hidden', index !== questions.length - 1);
+        }
+
+        // 选择选项
+        function selectOption(questionId, value) {
+            answers[questionId] = value;
+            
+            // 更新分数
+            for (const key in score) {
+                if (key === value) score[key]++;
+            }
+            
+            // 更新选项样式
+            const options = document.querySelectorAll('.option');
+            options.forEach(option => option.classList.remove('selected'));
+            event.target.classList.add('selected');
+        }
+
+        // 上一题
+        function prevQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                loadQuestion(currentQuestionIndex);
+                updateProgress();
+            }
+        }
+
+        // 下一题
+        function nextQuestion() {
+            // 检查是否已选择选项
+            if (!answers[questions[currentQuestionIndex].id]) {
+                alert('请选择一个选项后再继续');
+                return;
+            }
+            
+            if (currentQuestionIndex < questions.length - 1) {
+                currentQuestionIndex++;
+                loadQuestion(currentQuestionIndex);
+                updateProgress();
+            }
+        }
+
+        // 更新进度条
+        function updateProgress() {
+            const progress = ((currentQuestionIndex + 1) / questions.length) * 100;
+            document.getElementById('progress').style.width = `${progress}%`;
+            document.getElementById('progress-text').textContent = `${currentQuestionIndex + 1}/${questions.length}`;
+        }
+
+        // 提交测试
+        function submitTest() {
+            // 检查是否已选择最后一题选项
+            if (!answers[questions[currentQuestionIndex].id]) {
+                alert('请选择一个选项后再提交');
+                return;
+            }
+            
+            // 计算最高分选项
+            let maxScore = 0;
+            let topOption = 'A';
+            for (const key in score) {
+                if (score[key] > maxScore) {
+                    maxScore = score[key];
+                    topOption = key;
+                }
+            }
+            
+            // 筛选对应选项的角色
+            const candidateRoles = Object.values(roles).filter(role => role.option === topOption);
+            
+            // 进一步匹配（根据评分规则优先级）
+            let finalRole;
+            if (candidateRoles.length === 1) {
+                finalRole = candidateRoles[0];
+            } else {
+                // 按性格维度、团队角色维度进一步筛选
+                const personalityScore = { A: 0, B: 0, C: 0, D: 0, E: 0 };
+                const teamScore = { A: 0, B: 0, C: 0, D: 0, E: 0 };
+                
+                questions.forEach(question => {
+                    const answer = answers[question.id];
+                    if (!answer) return;
+                    
+                    if (question.type === 'personality') {
+                        personalityScore[answer]++;
+                    } else if (question.type === 'team') {
+                        teamScore[answer]++;
+                    }
+                });
+                
+                // 优先按性格维度筛选
+                let topPersonalityOption = topOption;
+                let maxPersonalityScore = personalityScore[topOption];
+                for (const key in personalityScore) {
+                    if (personalityScore[key] > maxPersonalityScore && key === topOption) {
+                        maxPersonalityScore = personalityScore[key];
+                        topPersonalityOption = key;
+                    }
+                }
+                
+                // 仍有多个则按团队角色维度
+                let topTeamOption = topPersonalityOption;
+                let maxTeamScore = teamScore[topPersonalityOption];
+                for (const key in teamScore) {
+                    if (teamScore[key] > maxTeamScore && key === topPersonalityOption) {
+                        maxTeamScore = teamScore[key];
+                        topTeamOption = key;
+                    }
+                }
+                
+                // 最终选择第一个匹配的角色（可根据需要调整匹配逻辑）
+                finalRole = candidateRoles[0];
+            }
+            
+            // 显示结果
+            showResult(finalRole);
+        }
+
+        // 显示结果
+        function showResult(role) {
+            // 找到角色名称
+            let roleName = '';
+            for (const key in roles) {
+                if (roles[key] === role) {
+                    roleName = key;
+                    break;
+                }
+            }
+            
+            // 填充结果内容
+            document.getElementById('result-role').textContent = roleName;
+            document.getElementById('result-image').innerHTML = `<img src="${role.image}" alt="${roleName}">`;
+            document.getElementById('role-position').textContent = role.position;
+            document.getElementById('role-personality').textContent = role.personality;
+            document.getElementById('role-behavior').textContent = role.behavior;
+            document.getElementById('role-value').textContent = role.value;
+            document.getElementById('role-scene').textContent = role.scene;
+            
+            // 切换页面
+            document.getElementById('test-page').classList.add('hidden');
+            document.getElementById('result-page').classList.remove('hidden');
+        }
+
+        // 重新测试
+        function restartTest() {
+            // 重置状态
+            currentQuestionIndex = 0;
+            for (const key in answers) delete answers[key];
+            for (const key in score) score[key] = 0;
+            
+            // 切换页面
+            document.getElementById('result-page').classList.add('hidden');
+            document.getElementById('start-page').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
